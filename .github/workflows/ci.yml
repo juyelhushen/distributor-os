@@ -26,6 +26,14 @@ jobs:
       - name: Validate Maven wrapper
         shell: bash
         run: |
+          if ! test -f mvnw; then
+            echo "::error::Maven wrapper mvnw is missing; restore it to the repository."
+            exit 1
+          fi
+          if ! test -x mvnw; then
+            echo "::error::Maven wrapper mvnw is not executable; commit it with Git mode 100755."
+            exit 1
+          fi
           test ! -f .mvn/wrapper/maven-wrapper.jar
           grep -Eq '^distributionUrl=https://repo\.maven\.apache\.org/maven2/org/apache/maven/apache-maven/[0-9.]+/apache-maven-[0-9.]+-bin\.zip$' .mvn/wrapper/maven-wrapper.properties
           grep -Eq '^distributionSha256Sum=[a-f0-9]{64}$' .mvn/wrapper/maven-wrapper.properties
@@ -60,6 +68,17 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+      - name: Validate Maven wrapper
+        shell: bash
+        run: |
+          if ! test -f mvnw; then
+            echo "::error::Maven wrapper mvnw is missing; restore it to the repository."
+            exit 1
+          fi
+          if ! test -x mvnw; then
+            echo "::error::Maven wrapper mvnw is not executable; commit it with Git mode 100755."
+            exit 1
+          fi
       - name: Restore vulnerability database
         uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
         with:
