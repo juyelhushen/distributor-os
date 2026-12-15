@@ -63,11 +63,20 @@ HTML/JSON report. Retry an outage; never bypass the required check. False positi
 evidence-backed, narrowly scoped, reviewed suppressions.
 
 For faster NVD updates create a repository Actions secret named `NVD_API_KEY` from
-https://nvd.nist.gov/developers/request-an-api-key. CI supplies it only on trusted `master`
-pushes; pull requests (including forks) scan without it and may be slower or rate-limited.
+https://nvd.nist.gov/developers/request-an-api-key under **Settings → Secrets and variables →
+Actions → New repository secret**. CI supplies it to trusted `master` pushes and
+same-repository pull requests, excluding Dependabot. Fork and Dependabot pull requests still
+run the scan without the key and may be slower or rate-limited. Same-repository PR authors
+must be trusted to execute code with repository secrets. A missing key or NVD outage is not
+made successful by retries; fix the secret or service issue and rerun the check.
 For local use set `NVD_API_KEY` in the environment and add
 `-DnvdApiKeyEnvironmentVariable=NVD_API_KEY` to the scan command; never put the key in
-the command line or Maven debug logs. The cached vulnerability data is updated on each scan.
+the command line or Maven debug logs. Dependency-Check checks for updates on every scan and
+uses its normal data freshness interval. The daily, versioned cache is immutable: a
+successful scan saves a cache on a miss, while later runs restore and update their own copy.
+Only a successful job saves a cache; failed or incomplete updates are not saved. Cache
+scope is governed by GitHub branch restrictions, so PR caches cannot seed `master`. Scans
+are serialized; queued jobs can wait for an earlier NVD update to finish.
 GitHub dependency review requires the dependency graph and supported repository licensing
 (public repositories or appropriate GitHub Advanced Security); CodeQL requires code scanning
 to be enabled and available for the repository. Gitleaks action v3 is free for personal

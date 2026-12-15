@@ -258,7 +258,17 @@
 			<id>security-scan</id>
 			<build><plugins><plugin>
 				<groupId>org.owasp</groupId><artifactId>dependency-check-maven</artifactId><version>13.1.0</version>
-				<configuration><dataDirectory>${user.home}/.cache/distributoros/dependency-check</dataDirectory><failBuildOnCVSS>${dependency-check.failBuildOnCVSS}</failBuildOnCVSS><formats><format>HTML</format><format>JSON</format></formats></configuration>
+				<configuration>
+					<dataDirectory>${user.home}/.cache/distributoros/dependency-check</dataDirectory>
+					<autoUpdate>true</autoUpdate>
+					<failOnError>true</failOnError>
+					<nvdApiDelay>8000</nvdApiDelay>
+					<nvdMaxRetryCount>5</nvdMaxRetryCount>
+					<nvdApiResultsPerPage>2000</nvdApiResultsPerPage>
+					<failBuildOnCVSS>${dependency-check.failBuildOnCVSS}</failBuildOnCVSS>
+					<suppressionFiles><suppressionFile>config/dependency-check/suppressions.xml</suppressionFile></suppressionFiles>
+					<formats><format>HTML</format><format>JSON</format></formats>
+				</configuration>
 				<executions><execution><goals><goal>check</goal></goals></execution></executions>
 			</plugin></plugins></build>
 		</profile>
