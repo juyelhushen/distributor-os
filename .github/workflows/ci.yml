@@ -1,0 +1,80 @@
+name: CI
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    name: Build, test and quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Validate Maven wrapper
+        shell: bash
+        run: |
+          test ! -f .mvn/wrapper/maven-wrapper.jar
+          grep -Eq '^distributionUrl=https://repo\.maven\.apache\.org/maven2/org/apache/maven/apache-maven/[0-9.]+/apache-maven-[0-9.]+-bin\.zip$' .mvn/wrapper/maven-wrapper.properties
+          grep -Eq '^distributionSha256Sum=[a-f0-9]{64}$' .mvn/wrapper/maven-wrapper.properties
+          ./mvnw --version
+      - name: Verify formatting, tests, coverage and static analysis
+        run: ./mvnw -B -ntp clean verify
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: java-quality-reports
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            target/surefire-reports/
+            target/failsafe-reports/
+            target/site/
+            target/reports/
+            target/checkstyle-result.xml
+            target/pmd.xml
+            target/spotbugsXml.xml
+  dependency-security:
+    name: Dependency security
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Restore vulnerability database
+        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: ~/.cache/distributoros/dependency-check
+          key: dependency-check-v13-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: dependency-check-v13-${{ runner.os }}-
+      - name: Scan dependencies (fails on scan errors or CVSS 7+)
+        env:
+          NVD_API_KEY: ${{ github.event_name == 'push' && secrets.NVD_API_KEY || '' }}
+        run: ./mvnw -B -ntp -Psecurity-scan -DnvdApiKeyEnvironmentVariable=NVD_API_KEY org.owasp:dependency-check-maven:13.1.0:check
+      - name: Upload dependency report
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: dependency-security-report
+          if-no-files-found: warn
+          retention-days: 14
+          path: target/dependency-check-report.*
