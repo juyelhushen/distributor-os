@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd https://dependency-check.github.io/DependencyCheck/dependency-suppression.1.4.xsd">
+  <!-- The CI report maps this Spring artifact to cpe:2.3:a:vmware:tools:4.2.0:*:*:*:*:*:*:*.
+       NVD identifies these two CVEs as VMware vm-support defects, not Spring Boot defects:
+       https://nvd.nist.gov/vuln/detail/CVE-2014-4199
+       https://nvd.nist.gov/vuln/detail/CVE-2014-4200
+       Restrict by package and CVE; suppressing the CPE itself would hide other VMware findings. -->
+  <suppress>
+    <packageUrl>pkg:maven/org.springframework.boot/spring-boot-devtools@4.2.0</packageUrl>
+    <cve>CVE-2014-4199</cve>
+    <cve>CVE-2014-4200</cve>
+  </suppress>
+  <!-- The report matches DevTools to Spring Tools for Eclipse, but the CVE affects
+       IDE YAML editors rather than the Spring Boot DevTools Maven library:
+       https://spring.io/security/cve-2022-31691/ -->
+  <suppress>
+    <packageUrl>pkg:maven/org.springframework.boot/spring-boot-devtools@4.2.0</packageUrl>
+    <cve>CVE-2022-31691</cve>
+  </suppress>
+</suppressions>
