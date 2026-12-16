@@ -9,5 +9,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID> {
 
-  Optional<User> findByBusinessIdAndEmail(UUID businessId, String email);
+  Optional<User> findByEmail(String email);
+
+  default Optional<User> findByNormalizedEmail(String email) {
+    return findByEmail(User.normalizeEmail(email));
+  }
 }
