@@ -1,6 +1,9 @@
 spring:
   application:
     name: distributor-os
+  profiles:
+    active:
+      - local
 
   threads:
     virtual:
@@ -27,6 +30,10 @@ spring:
 
 server:
   port: 8080
+
+springdoc:
+  api-docs:
+    enabled: true
 
 management:
   endpoints:

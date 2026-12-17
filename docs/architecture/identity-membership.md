@@ -30,3 +30,15 @@ production data before deploying and test the upgrade against a representative c
 This task does not implement authentication or authorization. Future services must derive
 business context from authenticated active membership and must not trust a client-supplied
 business ID as authorization.
+
+## Registration
+
+`POST /api/v1/auth/register` creates a business, global owner account, and active OWNER
+membership in one transaction. Supply `businessName`, `ownerName`, `email`, and `password`;
+success returns HTTP 201 and the three record IDs. A duplicate normalized email returns 409
+and invalid inputs return 400 without echoing submitted values. Email input must be printable
+ASCII without whitespace and at most 150 characters. Names are required and at most 150
+characters. Passwords must contain at least eight characters and no more than 72 UTF-8 bytes
+(the BCrypt limit); only BCrypt hashes are stored. No login, tokens, session, or security
+filter chain is introduced. Registration currently permits account enumeration through 409
+and has no application-level rate limiting; deployment requires appropriate abuse protection.
