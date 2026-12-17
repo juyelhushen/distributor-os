@@ -67,5 +67,9 @@ public class Business {
 
   protected Business() {}
 
+  public Business(String name) {
+    this.name = name;
+  }
+
   // Generate getters and setters using your IDE.
 }
