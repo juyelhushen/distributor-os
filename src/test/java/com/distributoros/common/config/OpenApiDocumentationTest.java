@@ -13,32 +13,19 @@ import com.distributoros.identity.service.RegistrationService;
 import org.junit.jupiter.api.Test;
 import org.springdoc.core.configuration.SpringDocConfiguration;
 import org.springdoc.core.properties.SpringDocConfigProperties;
-import org.springdoc.core.properties.SwaggerUiConfigProperties;
-import org.springdoc.core.properties.SwaggerUiOAuthProperties;
 import org.springdoc.webmvc.core.configuration.SpringDocWebMvcConfiguration;
-import org.springdoc.webmvc.ui.SwaggerConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(RegistrationController.class)
 @Import({OpenApiConfiguration.class, ApiExceptionHandler.class})
-@ImportAutoConfiguration({
-  SpringDocConfiguration.class,
-  SpringDocWebMvcConfiguration.class,
-  SwaggerConfig.class
-})
-@EnableConfigurationProperties({
-  SpringDocConfigProperties.class,
-  SwaggerUiConfigProperties.class,
-  SwaggerUiOAuthProperties.class
-})
-@ActiveProfiles("local")
+@ImportAutoConfiguration({SpringDocConfiguration.class, SpringDocWebMvcConfiguration.class})
+@EnableConfigurationProperties(SpringDocConfigProperties.class)
 class OpenApiDocumentationTest {
   @Autowired private MockMvc mockMvc;
 
@@ -88,15 +75,17 @@ class OpenApiDocumentationTest {
         .andExpect(
             jsonPath("$.components.schemas.RegisterResponse.properties.passwordHash")
                 .doesNotExist())
-        .andExpect(content().string(not(containsString("passwordHash"))));
+        .andExpect(content().string(not(containsString("passwordHash"))))
+        .andExpect(content().string(not(containsString("password123"))))
+        .andExpect(content().string(not(containsString("my-secret-password"))));
   }
 
   @Test
-  void servesSwaggerUiAtConfiguredPath() throws Exception {
-    mockMvc.perform(get("/swagger-ui.html")).andExpect(status().is3xxRedirection());
+  void publishesYamlSpecification() throws Exception {
     mockMvc
-        .perform(get("/swagger-ui/index.html"))
+        .perform(get("/v3/api-docs.yaml"))
         .andExpect(status().isOk())
-        .andExpect(content().contentTypeCompatibleWith("text/html"));
+        .andExpect(content().string(containsString("openapi: 3.1.0")))
+        .andExpect(content().string(containsString("title: DistributorOS API")));
   }
 }

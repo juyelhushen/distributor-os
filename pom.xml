@@ -30,6 +30,7 @@
 		<java.version>25</java.version>
 		<dependency-check.failBuildOnCVSS>7.0</dependency-check.failBuildOnCVSS>
 	</properties>
+
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -68,7 +69,7 @@
 
 		<dependency>
 			<groupId>org.springdoc</groupId>
-			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
 			<version>3.3.0</version>
 		</dependency>
 
